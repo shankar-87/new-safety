@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency Safety</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#141e30,#243b55);
+color:white;
+}
+
+.card{
+width:350px;
+padding:25px;
+border-radius:20px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(15px);
+box-shadow:0 0 25px rgba(0,0,0,0.6);
+text-align:center;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.location-btn{
+background:#00d2ff;
+color:black;
+}
+
+.contact-btn{
+background:#00ff9d;
+color:black;
+}
+
+.sos-btn{
+background:red;
+color:white;
+font-size:20px;
+margin-top:20px;
+animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+0%{transform:scale(1);}
+50%{transform:scale(1.08);}
+100%{transform:scale(1);}
+}
+
+.links{
+margin-top:15px;
+}
+
+.links a{
+display:block;
+margin-top:6px;
+color:#00e5ff;
+text-decoration:none;
+}
+
+.location{
+margin-top:10px;
+font-size:14px;
+color:#ccc;
+}
+
+#selectedContact{
+margin-top:10px;
+font-size:14px;
+color:#00ff9d;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>🚨 Emergency</h1>
+
+<button class="location-btn" onclick="startLiveLocation()">📍 Start Live Location</button>
+
+<p class="location" id="location"></p>
+
+<div class="links">
+
+<h3>Nearby Help</h3>
+
+<a id="hospital" target="_blank">🏥 Find Hospitals</a>
+<a id="police" target="_blank">🚓 Find Police Stations</a>
+
+</div>
+
+<h3 style="margin-top:15px;">Emergency Contact</h3>
+
+<button class="contact-btn" onclick="pickContact()">📞 Select Contact</button>
+
+<p id="selectedContact">No contact selected</p>
+
+<button class="sos-btn" onclick="sendSOS()">🚨 SEND SOS</button>
+
+</div>
+
+<script>
+
+let latitude;
+let longitude;
+let contactNumber="";
+let watchID;
+
+function startLiveLocation(){
+
+if(navigator.geolocation){
+
+watchID = navigator.geolocation.watchPosition(function(position){
+
+latitude = position.coords.latitude;
+longitude = position.coords.longitude;
+
+document.getElementById("location").innerHTML =
+"Live Location: "+latitude+" , "+longitude;
+
+document.getElementById("hospital").href =
+"https://www.google.com/maps/search/hospitals/@"+latitude+","+longitude+",15z";
+
+document.getElementById("police").href =
+"https://www.google.com/maps/search/police+station/@"+latitude+","+longitude+",15z";
+
+});
+
+}else{
+
+alert("Location not supported");
+
+}
+
+}
+
+async function pickContact(){
+
+if ('contacts' in navigator && 'ContactsManager' in window) {
+
+const props = ['tel','name'];
+const opts = {multiple:false};
+
+try{
+
+const contacts = await navigator.contacts.select(props,opts);
+
+contactNumber = contacts[0].tel[0];
+
+document.getElementById("selectedContact").innerHTML =
+"Selected: "+contacts[0].name+" ("+contactNumber+")";
+
+}
+
+catch(err){
+
+alert("Contact not selected");
+
+}
+
+}
+
+else{
+
+alert("Contact Picker not supported in this browser");
+
+}
+
+}
+
+function sendSOS(){
+
+if(contactNumber==""){
+alert("Select contact first");
+return;
+}
+
+let message="🚨 EMERGENCY!\n\nI need help.\n\nTrack my LIVE location:\nhttps://maps.google.com/?q="+latitude+","+longitude;
+
+let whatsapp="https://wa.me/"+contactNumber+"?text="+encodeURIComponent(message);
+
+window.open(whatsapp);
+
+}
+
+</script>
+
+</body>
+</html>
